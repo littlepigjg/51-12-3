@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { createInitialBattleState, updateBattle } from '../utils/battleEngine';
+import { getHeatPercent, getOverheatProgress } from '../utils/weaponHeat';
 import type { BattleState } from '../types/game';
 
 interface BattleSceneProps {
@@ -280,7 +281,8 @@ export default function BattleScene({ difficulty, onFinish }: BattleSceneProps) 
   const piratesHpRatio = piratesTotalHp / piratesTotalMaxHp;
 
   const weaponHeat = state.weaponHeat;
-  const heatPercent = (weaponHeat.temperature / weaponHeat.maxTemperature) * 100;
+  const heatPercent = getHeatPercent(weaponHeat);
+  const overheatProgress = getOverheatProgress(weaponHeat);
   const heatColor = weaponHeat.overheated
     ? 'from-red-600 to-red-400'
     : heatPercent > 80
@@ -365,7 +367,11 @@ export default function BattleScene({ difficulty, onFinish }: BattleSceneProps) 
             {weaponHeat.overheated && (
               <div className="px-3 py-1 bg-red-900/90 border border-red-500 rounded-lg animate-pulse">
                 <span className="text-xs font-bold text-red-300">
-                  ⚠️ 武器过热！冷却中 {weaponHeat.overheatCooldown.toFixed(1)}s
+                  {weaponHeat.overheatCooldown > 0 ? (
+                    <>⚠️ 武器过热！强制冷却 {weaponHeat.overheatCooldown.toFixed(1)}s</>
+                  ) : (
+                    <>⚠️ 散热中... 剩余 {Math.round(weaponHeat.temperature)}°</>
+                  )}
                 </span>
               </div>
             )}

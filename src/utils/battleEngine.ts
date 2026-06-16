@@ -3,18 +3,8 @@ import type {
   BattleEntity,
   Bullet,
   Particle,
-  WeaponHeatState,
 } from '../types/game';
-
-export const createInitialWeaponHeat = (): WeaponHeatState => ({
-  temperature: 0,
-  maxTemperature: 100,
-  heatPerShot: 8,
-  cooldownRate: 25,
-  overheated: false,
-  overheatCooldown: 0,
-  overheatDuration: 5,
-});
+import { createInitialWeaponHeat, updateWeaponHeat, canShoot } from './weaponHeat';
 
 export const createInitialBattleState = (
   maxHp: number,
@@ -103,39 +93,6 @@ export const createExplosion = (
   return particles;
 };
 
-const updateWeaponHeat = (
-  heat: WeaponHeatState,
-  isShooting: boolean,
-  dt: number
-): WeaponHeatState => {
-  const newHeat = { ...heat };
-
-  if (newHeat.overheated) {
-    newHeat.overheatCooldown -= dt;
-    if (newHeat.overheatCooldown <= 0) {
-      newHeat.overheated = false;
-      newHeat.temperature = 0;
-      newHeat.overheatCooldown = 0;
-    }
-    return newHeat;
-  }
-
-  if (isShooting) {
-    newHeat.temperature = Math.min(
-      newHeat.maxTemperature,
-      newHeat.temperature + newHeat.heatPerShot
-    );
-    if (newHeat.temperature >= newHeat.maxTemperature) {
-      newHeat.overheated = true;
-      newHeat.overheatCooldown = newHeat.overheatDuration;
-    }
-  } else {
-    newHeat.temperature = Math.max(0, newHeat.temperature - newHeat.cooldownRate * dt);
-  }
-
-  return newHeat;
-};
-
 export const updateBattle = (
   state: BattleState,
   keys: Record<string, boolean>,
@@ -194,7 +151,7 @@ export const updateBattle = (
   const isShooting = (keys[' '] || keys['Space']) === true;
   const weaponHeat = updateWeaponHeat(state.weaponHeat, isShooting && newShootCooldown <= 0, dt);
 
-  if (isShooting && newShootCooldown <= 0 && !weaponHeat.overheated) {
+  if (isShooting && newShootCooldown <= 0 && canShoot(weaponHeat)) {
     const noseX = player.x + Math.cos(player.angle) * 22;
     const noseY = player.y + Math.sin(player.angle) * 22;
     bullets.push(createBullet(noseX, noseY, player.angle, 600, playerDamage, true));
