@@ -22,8 +22,9 @@ export const updateWeaponHeat = (
 
     newHeat.overheatCooldown = Math.max(0, newHeat.overheatCooldown - dt);
 
-    if (newHeat.overheatCooldown <= 0 && newHeat.temperature <= 0) {
+    if (newHeat.temperature <= 0) {
       newHeat.overheated = false;
+      newHeat.overheatCooldown = 0;
     }
 
     return newHeat;

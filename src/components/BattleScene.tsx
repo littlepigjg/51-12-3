@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { createInitialBattleState, updateBattle } from '../utils/battleEngine';
-import { getHeatPercent, getOverheatProgress } from '../utils/weaponHeat';
+import WeaponHeatGauge from './WeaponHeatGauge';
 import type { BattleState } from '../types/game';
 
 interface BattleSceneProps {
@@ -281,15 +281,7 @@ export default function BattleScene({ difficulty, onFinish }: BattleSceneProps) 
   const piratesHpRatio = piratesTotalHp / piratesTotalMaxHp;
 
   const weaponHeat = state.weaponHeat;
-  const heatPercent = getHeatPercent(weaponHeat);
-  const overheatProgress = getOverheatProgress(weaponHeat);
-  const heatColor = weaponHeat.overheated
-    ? 'from-red-600 to-red-400'
-    : heatPercent > 80
-    ? 'from-orange-600 to-orange-400'
-    : heatPercent > 50
-    ? 'from-yellow-500 to-yellow-300'
-    : 'from-cyan-500 to-cyan-300';
+  const isOverheated = weaponHeat.overheated;
 
   const countdownValue = Math.ceil(state.countdown);
 
@@ -347,49 +339,14 @@ export default function BattleScene({ difficulty, onFinish }: BattleSceneProps) 
         )}
 
         <div className="absolute bottom-20 left-1/2 -translate-x-1/2 pointer-events-none">
-          <div className="flex flex-col items-center gap-2">
-            <div className="w-48">
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-bold text-orange-400 uppercase tracking-wider">
-                  武器温度
-                </span>
-                <span className="text-xs font-mono text-slate-400">
-                  {Math.round(weaponHeat.temperature)} / {weaponHeat.maxTemperature}
-                </span>
-              </div>
-              <div className="h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-                <div
-                  className={`h-full bg-gradient-to-r ${heatColor} transition-all duration-100 rounded-full ${weaponHeat.overheated ? 'animate-pulse' : ''}`}
-                  style={{ width: `${heatPercent}%` }}
-                />
-              </div>
-            </div>
-            {weaponHeat.overheated && (
-              <div className="px-3 py-1 bg-red-900/90 border border-red-500 rounded-lg animate-pulse">
-                <span className="text-xs font-bold text-red-300">
-                  {weaponHeat.overheatCooldown > 0 ? (
-                    <>⚠️ 武器过热！强制冷却 {weaponHeat.overheatCooldown.toFixed(1)}s</>
-                  ) : (
-                    <>⚠️ 散热中... 剩余 {Math.round(weaponHeat.temperature)}°</>
-                  )}
-                </span>
-              </div>
-            )}
-            {!weaponHeat.overheated && heatPercent > 80 && (
-              <div className="px-3 py-1 bg-orange-900/80 border border-orange-500/60 rounded-lg">
-                <span className="text-xs font-bold text-orange-300">
-                  ⚠️ 接近过热！
-                </span>
-              </div>
-            )}
-          </div>
+          <WeaponHeatGauge heat={weaponHeat} />
         </div>
 
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none">
           <div className="px-4 py-2 bg-slate-900/80 backdrop-blur-sm rounded-lg border border-slate-700 text-sm text-slate-300">
             <span className="text-cyan-400 font-mono">↑↓←→ / WASD</span> 移动 ·{' '}
-            <span className={weaponHeat.overheated ? 'text-red-400 font-mono line-through' : 'text-orange-400 font-mono'}>空格</span>{' '}
-            {weaponHeat.overheated ? <span className="text-red-400">武器过热</span> : '射击'}
+            <span className={isOverheated ? 'text-red-400 font-mono line-through' : 'text-orange-400 font-mono'}>空格</span>{' '}
+            {isOverheated ? <span className="text-red-400">武器过热</span> : '射击'}
           </div>
         </div>
 
